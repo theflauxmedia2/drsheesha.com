@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { blogPosts, formatPostDate, postPath } from '../data/blog';
 import { sectionReveal, staggerContainer, staggerChild } from '../utils/motion';
+import { RESERVATION_PROMPT, whatsappUrl } from '../utils/whatsapp';
 
 const Blog = () => (
   <main className="page" id="main-content">
@@ -19,6 +20,18 @@ const Blog = () => (
               ? 'Sheesha, food and late nights at Dr. Sheesha in Al Karama, Dubai.'
               : 'Our first stories from the lounge are on their way. Check back soon.'}
           </p>
+          {/* WHY: with no posts yet, give the visitor the one thing they can do here. */}
+          {!blogPosts.length && (
+            <a
+              href={whatsappUrl(RESERVATION_PROMPT)}
+              className="btn btn-gold"
+              style={{ marginTop: '2rem' }}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Book Now
+            </a>
+          )}
         </motion.div>
 
         {blogPosts.length > 0 && (

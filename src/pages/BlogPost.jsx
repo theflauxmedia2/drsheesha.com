@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { formatPostDate, getBlogPost } from '../data/blog';
 import { sectionReveal } from '../utils/motion';
+import { RESERVATION_PROMPT, whatsappUrl } from '../utils/whatsapp';
 import NotFound from './NotFound';
 
 // Post text is rendered as plain React text only (never as HTML), so nothing in a post file can inject markup.
@@ -44,9 +45,19 @@ const BlogPost = () => {
             </section>
           ))}
 
-          <Link to="/blog" className="btn btn-outline blog-post__back">
-            All posts
-          </Link>
+          <div className="blog-post__actions">
+            <a
+              href={whatsappUrl(RESERVATION_PROMPT)}
+              className="btn btn-gold"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Book Now
+            </a>
+            <Link to="/blog" className="btn btn-outline">
+              All posts
+            </Link>
+          </div>
         </div>
       </article>
     </main>

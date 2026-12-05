@@ -1984,7 +1984,7 @@ h2,
 
 .blog-card__img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
 }
 
@@ -2028,7 +2028,7 @@ h2,
 
 .blog-post__img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
   margin: 2rem 0 0.5rem;
   border-radius: var(--radius);
@@ -2038,6 +2038,11 @@ h2,
 .blog-post__section {
   margin-top: 2.5rem;
   color: var(--smoke-dim);
+}
+
+/* Text stays at a comfortable reading width while the title and photo use the full column. */
+.blog-post__section > * {
+  max-width: 60ch; /* ~70 characters a line */
 }
 
 .blog-post__section p + p {
@@ -2062,8 +2067,11 @@ h2,
   color: var(--gold);
 }
 
-.blog-post__back {
+.blog-post__actions {
   margin-top: 3rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 @media (min-width: 700px) {
