@@ -1,4 +1,5 @@
 import { SITE } from './site';
+import { blogPosts } from '../data/blog';
 
 /** Primary navigation — Menu opens digital menu (external) */
 export const NAV_LINKS = [
@@ -12,5 +13,7 @@ export const NAV_LINKS = [
   },
   { to: '/events', label: 'Events' },
   { to: '/gallery', label: 'Gallery' },
+  // Shown only once there is something to read.
+  ...(blogPosts.length ? [{ to: '/blog', label: 'Blog' }] : []),
   { to: '/contact', label: 'Contact' },
 ];

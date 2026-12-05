@@ -77,17 +77,18 @@ const SEO = () => {
     setMeta('googlebot', meta.robots);
     setLink('canonical', meta.seo.indexable ? meta.canonical : '');
 
-    setMeta('og:type', 'website', 'property');
+    setMeta('og:type', meta.ogType, 'property');
     setMeta('og:site_name', SITE.name, 'property');
     setMeta('og:title', meta.title, 'property');
     setMeta('og:description', meta.description, 'property');
     setMeta('og:url', meta.seo.indexable ? meta.canonical : '', 'property');
     setMeta('og:image', meta.image, 'property');
-    setMeta('og:image:type', 'image/jpeg', 'property');
-    setMeta('og:image:width', '1200', 'property');
-    setMeta('og:image:height', '630', 'property');
+    setMeta('og:image:type', meta.imageType, 'property');
+    setMeta('og:image:width', meta.imageWidth, 'property');
+    setMeta('og:image:height', meta.imageHeight, 'property');
     setMeta('og:image:alt', meta.imageAlt, 'property');
     setMeta('og:locale', SITE.locale, 'property');
+    setMeta('article:published_time', meta.published, 'property');
 
     setMeta('twitter:card', 'summary_large_image');
     setMeta('twitter:site', SITE.twitterHandle);

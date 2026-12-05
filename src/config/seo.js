@@ -1,4 +1,5 @@
 import { SITE } from './site.js';
+import { blogPosts, getBlogPost } from '../data/blog.js';
 
 /** Per-route SEO metadata */
 export const PAGE_SEO = {
@@ -52,11 +53,36 @@ export const normalizePath = (pathname = '/') => {
   return clean || '/';
 };
 
+const BLOG_SEO = {
+  title: 'Blog | Dr. Sheesha Shisha Lounge, Al Karama, Dubai',
+  description:
+    'Stories from Dr. Sheesha in Al Karama, Dubai: sheesha flavours, food, late nights, celebrations and what is new at the lounge.',
+  keywords: 'dr sheesha blog, shisha lounge dubai blog, al karama food and shisha',
+  breadcrumb: 'Blog',
+};
+
 export const getPageSeo = (pathname) => {
   const path = normalizePath(pathname);
   const page = PAGE_SEO[path];
   if (page) {
     return { ...page, robots: INDEXABLE_ROBOTS, indexable: true };
+  }
+  // Until the first post exists the blog page is empty: keep it out of search results.
+  if (path === '/blog') {
+    const indexable = blogPosts.length > 0;
+    return { ...BLOG_SEO, robots: indexable ? INDEXABLE_ROBOTS : 'noindex, follow', indexable };
+  }
+  const post = path.startsWith('/blog/') ? getBlogPost(path.slice('/blog/'.length)) : undefined;
+  if (post) {
+    return {
+      title: `${post.title} | ${SITE.name}`,
+      description: post.description,
+      keywords: post.keywords.join(', '),
+      breadcrumb: post.title,
+      robots: INDEXABLE_ROBOTS,
+      indexable: true,
+      post,
+    };
   }
   return {
     title: `Page not found | ${SITE.name} Dubai`,

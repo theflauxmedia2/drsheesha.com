@@ -96,7 +96,23 @@ export const buildJsonLd = (pathname) => {
       isPartOf: { '@id': `${SITE.url}/#website` },
       about: { '@id': `${SITE.url}/#restaurant` },
       inLanguage: SITE.language,
-      primaryImageOfPage: absoluteImage(SITE.defaultOgImage),
+      primaryImageOfPage: absoluteImage(seo.post?.image ?? SITE.defaultOgImage),
+    });
+  }
+
+  if (seo.post) {
+    graph.push({
+      '@type': 'BlogPosting',
+      '@id': `${pageUrl}#article`,
+      headline: seo.post.title,
+      description: seo.post.description,
+      datePublished: seo.post.datePublished,
+      image: absoluteImage(seo.post.image),
+      keywords: seo.post.keywords.join(', '),
+      inLanguage: SITE.language,
+      author: { '@id': `${SITE.url}/#restaurant` },
+      publisher: { '@id': `${SITE.url}/#restaurant` },
+      mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
     });
   }
 
@@ -113,22 +129,18 @@ export const buildJsonLd = (pathname) => {
   }
 
   if (seo.indexable && path !== '/') {
+    const crumbs = [
+      { name: 'Home', item: homeUrl },
+      ...(seo.post ? [{ name: 'Blog', item: absoluteUrl('/blog') }] : []),
+      { name: seo.breadcrumb, item: pageUrl },
+    ];
     graph.push({
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: homeUrl,
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: seo.breadcrumb,
-          item: pageUrl,
-        },
-      ],
+      itemListElement: crumbs.map((crumb, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        ...crumb,
+      })),
     });
   }
 

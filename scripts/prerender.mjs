@@ -1,10 +1,11 @@
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
-import { renderHeadHtml } from '../src/config/documentHead.js';
-import { ROUTES } from '../src/config/site.js';
 
+// Loaded through Vite below (not plain imports): the blog loader uses import.meta.glob.
+let renderHeadHtml;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -43,6 +44,9 @@ const vite = await createServer({
 
 try {
   const { render } = await vite.ssrLoadModule('/src/entry-server.jsx');
+  ({ renderHeadHtml } = await vite.ssrLoadModule('/src/config/documentHead.js'));
+  const { ROUTES, SITE } = await vite.ssrLoadModule('/src/config/site.js');
+  const { blogPosts, postPath } = await vite.ssrLoadModule('/src/data/blog.js');
   const template = await readFile(path.join(dist, 'index.html'), 'utf8');
 
   if (!template.includes('<!--seo:start-->') || !template.includes('<div id="root"></div>')) {
@@ -51,6 +55,31 @@ try {
 
   for (const route of ROUTES) {
     await writeRoute(template, render, route.path);
+  }
+
+  // A post whose photo is missing would go live with a broken image: fail instead.
+  for (const post of blogPosts) {
+    if (!existsSync(path.join(dist, post.image))) {
+      throw new Error(`content/blog/${post.slug}.json: image ${post.image} is not in public/`);
+    }
+  }
+  await writeRoute(template, render, '/blog');
+  for (const post of blogPosts) {
+    await writeRoute(template, render, postPath(post));
+  }
+
+  // public/sitemap.xml is hand-kept; add the blog to the built copy only.
+  if (blogPosts.length) {
+    const url = (loc, lastmod, changefreq, priority) =>
+      `  <url>\n    <loc>${SITE.url}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
+    const entries =
+      url('/blog', blogPosts[0].datePublished, 'weekly', '0.6') +
+      blogPosts.map((p) => url(postPath(p), p.datePublished, 'monthly', '0.6')).join('');
+    const file = path.join(dist, 'sitemap.xml');
+    const xml = await readFile(file, 'utf8');
+    if (!xml.includes('</urlset>')) throw new Error('dist/sitemap.xml has no </urlset>');
+    await writeFile(file, xml.replace('</urlset>', `${entries}</urlset>`));
+    console.log(`sitemap: added /blog and ${blogPosts.length} post(s)`);
   }
 
   const { appHtml } = await render('/404');

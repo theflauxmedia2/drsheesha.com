@@ -13,14 +13,21 @@ export const getDocumentMeta = (pathname) => {
   const path = normalizePath(pathname);
   const seo = getPageSeo(path);
   const canonical = `${SITE.url}${path === '/' ? '/' : path}`;
+  const { post } = seo;
   return {
     path,
     seo,
     canonical,
     title: seo.title,
     description: seo.description,
-    image: absoluteImage(SITE.defaultOgImage),
-    imageAlt: `${SITE.name} — shisha lounge and restaurant in Al Karama, Dubai`,
+    ogType: post ? 'article' : 'website',
+    published: post?.datePublished ?? '',
+    image: absoluteImage(post?.image ?? SITE.defaultOgImage),
+    imageAlt: post?.imageAlt ?? `${SITE.name} — shisha lounge and restaurant in Al Karama, Dubai`,
+    // Size and type are known only for the default og.jpg; a post photo can be any size or format.
+    imageType: post ? '' : 'image/jpeg',
+    imageWidth: post ? '' : '1200',
+    imageHeight: post ? '' : '630',
     robots: seo.robots,
     jsonLd: buildJsonLd(path),
   };
@@ -42,7 +49,7 @@ export const renderHeadHtml = (pathname) => {
     `<meta name="author" content="${esc(SITE.legalName)}" />`,
     `<meta name="robots" content="${esc(meta.robots)}" />`,
     `<meta name="googlebot" content="${esc(meta.robots)}" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${meta.ogType}" />`,
     `<meta property="og:site_name" content="${esc(SITE.name)}" />`,
     ...(meta.seo.indexable
       ? [`<meta property="og:url" content="${esc(meta.canonical)}" />`]
@@ -50,11 +57,18 @@ export const renderHeadHtml = (pathname) => {
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
     `<meta property="og:image" content="${esc(meta.image)}" />`,
-    `<meta property="og:image:type" content="image/jpeg" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    ...(meta.imageType
+      ? [
+          `<meta property="og:image:type" content="${meta.imageType}" />`,
+          `<meta property="og:image:width" content="${meta.imageWidth}" />`,
+          `<meta property="og:image:height" content="${meta.imageHeight}" />`,
+        ]
+      : []),
     `<meta property="og:image:alt" content="${esc(meta.imageAlt)}" />`,
     `<meta property="og:locale" content="${esc(SITE.locale)}" />`,
+    ...(meta.published
+      ? [`<meta property="article:published_time" content="${esc(meta.published)}" />`]
+      : []),
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:site" content="${esc(SITE.twitterHandle)}" />`,
     `<meta name="twitter:title" content="${esc(meta.title)}" />`,
