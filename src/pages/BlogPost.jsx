@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { formatPostDate, getBlogPost } from '../data/blog';
 import { sectionReveal } from '../utils/motion';
 import { RESERVATION_PROMPT, whatsappUrl } from '../utils/whatsapp';
-import { BlogButton, Linked } from '../components/BlogBits';
+import { BlogButtons, Linked } from '../components/BlogBits';
 import NotFound from './NotFound';
 
 // Post text is rendered as plain React text only (never as HTML), so nothing in a post file can inject markup.
@@ -43,7 +43,7 @@ const BlogPost = () => {
                   ))}
                 </ul>
               )}
-              <BlogButton button={section.button} />
+              <BlogButtons buttons={section.buttons} />
             </section>
           ))}
 
