@@ -15,6 +15,8 @@ Copy an existing post and change:
 - `keywords` — a list of phrases.
 - `sections` — each `{ "heading": "…", "paragraphs": ["…"], "list": ["…"] }` (`list` optional). Text is shown as
   plain text; HTML is not rendered.
+  A section may also have `"button": { "label": "Book a table", "url": "https://…" }` (https only), shown under its text.
+  Bare web addresses in the text become links.
 
 Files starting with `_` are ignored. A missing field, a bad date, a slug/file-name mismatch or a missing image fails
 the build, so a broken post never goes live.

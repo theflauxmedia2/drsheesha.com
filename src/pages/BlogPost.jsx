@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { formatPostDate, getBlogPost } from '../data/blog';
 import { sectionReveal } from '../utils/motion';
 import { RESERVATION_PROMPT, whatsappUrl } from '../utils/whatsapp';
+import { BlogButton, Linked } from '../components/BlogBits';
 import NotFound from './NotFound';
 
 // Post text is rendered as plain React text only (never as HTML), so nothing in a post file can inject markup.
@@ -33,15 +34,16 @@ const BlogPost = () => {
             <section key={i} className="blog-post__section">
               <h2 className="h2 blog-post__heading">{section.heading}</h2>
               {section.paragraphs.map((text, j) => (
-                <p key={j}>{text}</p>
+                <p key={j}><Linked text={text} /></p>
               ))}
               {section.list && (
                 <ul className="blog-post__list">
                   {section.list.map((item, j) => (
-                    <li key={j}>{item}</li>
+                    <li key={j}><Linked text={item} /></li>
                   ))}
                 </ul>
               )}
+              <BlogButton button={section.button} />
             </section>
           ))}
 
